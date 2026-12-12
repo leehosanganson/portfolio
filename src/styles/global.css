@@ -70,6 +70,17 @@ a.row:hover .ttl { color: var(--yellow); }
   font-size: 11px; color: var(--lime); border: 1px solid currentColor; border-radius: 3px;
   padding: 0 5px; margin-left: 8px; vertical-align: 1px; white-space: nowrap;
 }
+/* CV entries with bullet points expand in place. */
+.cv summary { list-style: none; cursor: pointer; }
+.cv summary::-webkit-details-marker { display: none; }
+.cv summary:hover .org { color: var(--yellow); }
+.cv summary:focus-visible { outline: 1px solid var(--yellow); outline-offset: 3px; }
+.toggle { float: right; color: var(--dim); }
+.toggle::after { content: '+ details'; }
+.cv[open] .toggle::after { content: '− hide'; }
+.cv ul { list-style: none; margin: 8px 0 4px; font-size: 13px; }
+.cv li { position: relative; padding-left: 16px; margin-top: 6px; }
+.cv li::before { content: '›'; position: absolute; left: 2px; color: var(--orange); }
 .repo { color: var(--green); }
 .medium { color: var(--lime); }
 .linkedin { color: var(--blue); }

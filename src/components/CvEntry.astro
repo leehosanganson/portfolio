@@ -1,0 +1,23 @@
+---
+import type { Entry } from '../lib/cv';
+
+const { entry: e } = Astro.props as { entry: Entry };
+const span = e.start === e.end ? e.start : `${e.start} — ${e.end}`;
+---
+
+{e.items.length > 0 ? (
+  <details class="row cv">
+    <summary>
+      <div class="meta">{span}<span class="toggle" aria-hidden="true"></span></div>
+      <div class="org">{e.org}</div>
+      <div>{e.title}{e.tag && <span class="tag">{e.tag}</span>}</div>
+    </summary>
+    <ul>{e.items.map((item) => <li>{item}</li>)}</ul>
+  </details>
+) : (
+  <div class="row">
+    <div class="meta">{span}</div>
+    <div class="org">{e.org}</div>
+    <div>{e.title}{e.tag && <span class="tag">{e.tag}</span>}</div>
+  </div>
+)}
