@@ -9,6 +9,7 @@ export interface Entry {
   tag?: string;
   start: string;
   end: string;
+  items: string[];
 }
 
 async function raw(path: string): Promise<string> {
@@ -18,7 +19,8 @@ async function raw(path: string): Promise<string> {
 }
 
 const clean = (s: string) =>
-  s.replace(/\\textbf\{(.*?)\}/g, '$1').replace(/\\([&%$#_])/g, '$1')
+  s.replace(/\$\\times\$/g, '×').replace(/--/g, '–')
+   .replace(/\\textbf\{(.*?)\}/g, '$1').replace(/\\([&%$#_])/g, '$1')
    .replace(/[{}~]/g, '').replace(/\s+/g, ' ').trim();
 
 // "JUN 2024 -- PRESENT" -> ["2024", "now"]
@@ -26,6 +28,23 @@ function years(range: string): [string, string] {
   const [from, to = from] = range.split(/\s*--\s*/);
   const y = (s: string) => (/present/i.test(s) ? 'now' : s.match(/\d{4}/)?.[0] ?? s);
   return [y(from), y(to)];
+}
+
+// Bodies of every \resumeItem{...}, matching braces so nested commands survive.
+function items(tex: string): string[] {
+  const out: string[] = [];
+  for (const m of tex.matchAll(/\\resumeItem\s*\{/g)) {
+    let depth = 1;
+    let i = m.index! + m[0].length;
+    const start = i;
+    for (; i < tex.length && depth > 0; i++) {
+      if (tex[i] === '\\') i++;
+      else if (tex[i] === '{') depth++;
+      else if (tex[i] === '}') depth--;
+    }
+    out.push(clean(tex.slice(start, i - 1)));
+  }
+  return out;
 }
 
 async function section(name: 'experience' | 'education'): Promise<Entry[]> {
@@ -46,6 +65,7 @@ async function section(name: 'experience' | 'education'): Promise<Entry[]> {
         tag,
         start,
         end,
+        items: items(tex),
       };
     }),
   );

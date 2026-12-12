@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CvEntry from '../components/CvEntry.astro';
 import { getProjects } from '../lib/github';
 import { getPosts } from '../lib/writing';
 import { getExperience, getEducation } from '../lib/cv';
@@ -14,7 +15,6 @@ const updated = [...posts.map((p) => p.date), ...projects.flatMap((p) => (p.late
   .sort((a, b) => b.getTime() - a.getTime())[0];
 
 const day = (d: Date) => d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-const span = (e: { start: string; end: string }) => (e.start === e.end ? e.start : `${e.start} — ${e.end}`);
 
 const links = [
   ['GitHub',   'https://github.com/leehosanganson'],
@@ -49,23 +49,11 @@ const links = [
       <div>
         <section>
           <h2>~/<b>experience</b></h2>
-          {experience.map((e) => (
-            <div class="row">
-              <div class="meta">{span(e)}</div>
-              <div class="org">{e.org}</div>
-              <div>{e.title}</div>
-            </div>
-          ))}
+          {experience.map((e) => <CvEntry entry={e} />)}
         </section>
         <section>
           <h2>~/<b>education</b></h2>
-          {education.map((e) => (
-            <div class="row">
-              <div class="meta">{span(e)}</div>
-              <div class="org">{e.org}</div>
-              <div>{e.title}{e.tag && <span class="tag">{e.tag}</span>}</div>
-            </div>
-          ))}
+          {education.map((e) => <CvEntry entry={e} />)}
         </section>
       </div>
 

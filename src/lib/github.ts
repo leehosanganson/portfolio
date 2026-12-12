@@ -31,7 +31,7 @@ async function gh<T>(path: string): Promise<T> {
 const isBot = (c: ApiCommit) =>
   c.author?.type === 'Bot' ||
   /\[bot\]|renovate|dependabot|github-actions/i.test(c.commit.author.name) ||
-  /^GitHub Action:/i.test(c.commit.message);
+  /^(GitHub Action:|chore\(deps\))/i.test(c.commit.message);
 
 // "Add Goals: track progress (#514)\n\nbody" -> "Add Goals: track progress"
 const headline = (msg: string) => msg.split('\n')[0].replace(/\s*\(#\d+\)$/, '');
