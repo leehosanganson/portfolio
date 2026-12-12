@@ -4,10 +4,17 @@ on:
   push:
     branches:
       - main
+  # Daily rebuild picks up new GitHub, Medium and CV activity.
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  IMAGE: ${{ vars.HARBOR_REGISTRY }}/${{ vars.HARBOR_PROJECT }}/portfolio
 
 jobs:
   build-and-push:
@@ -17,8 +24,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Compute Short SHA
-        run: echo "SHORT_SHA=${GITHUB_SHA::7}" >> $GITHUB_ENV
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build Site
+        run: npm ci && npm run build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Login to Harbor
         uses: redhat-actions/podman-login@v1
@@ -27,19 +42,39 @@ jobs:
           username: ${{ secrets.HARBOR_USERNAME }}
           password: ${{ secrets.HARBOR_PASSWORD }}
 
+      # A scheduled run only pushes when the page differs from the one in `latest`,
+      # so quiet days add nothing to the registry.
+      - name: Check for Changes
+        id: check
+        run: |
+          hash=$(find dist -type f ! -name .gitkeep -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-64)
+          echo "hash=$hash" >> "$GITHUB_OUTPUT"
+          current=$(skopeo inspect "docker://$IMAGE:latest" 2>/dev/null | jq -r '.Labels["site-hash"] // ""' || true)
+          if [ "${{ github.event_name }}" = schedule ] && [ "$hash" = "$current" ]; then
+            echo "Site unchanged; skipping push."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+          if [ "${{ github.event_name }}" = push ]; then
+            echo "tag=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${GITHUB_SHA::7}-$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Build Image
+        if: steps.check.outputs.skip != 'true'
         uses: redhat-actions/buildah-build@v2
         id: build
         with:
           context: .
-          image: ${{ vars.HARBOR_REGISTRY }}/${{ vars.HARBOR_PROJECT }}/portfolio
-          tags: ${{ env.SHORT_SHA }} latest
+          image: ${{ env.IMAGE }}
+          tags: ${{ steps.check.outputs.tag }} latest
+          labels: site-hash=${{ steps.check.outputs.hash }}
           containerfiles: ./Dockerfile
 
       - name: Push Image to Harbor
+        if: steps.check.outputs.skip != 'true'
         uses: redhat-actions/push-to-registry@v2
         with:
           image: ${{ vars.HARBOR_PROJECT }}/portfolio
           tags: ${{ steps.build.outputs.tags }}
           registry: ${{ vars.HARBOR_REGISTRY }}
-
