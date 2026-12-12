@@ -1,135 +1,91 @@
-/* ── CSS Variables: Catppuccin Mocha ── */
+/* Gruvbox dark. Secondary text is #a89984 (5.9:1 on --bg) so small labels pass WCAG AA. */
 :root {
-  --bg:        #1e1e2e;
-  --fg:        #cdd6f4;
-  --cursor:    #f5e0dc;
-  --cursor-fg: #11111b;
-  --sel-bg:    #313244;
-  --comment:   #585b70;
-  --blue:      #89b4fa;
-  --green:     #a6e3a1;
-  --red:       #f38ba8;
+  --bg:     #1d2021;
+  --fg:     #d5c4a1;
+  --hi:     #fbf1c7;
+  --dim:    #a89984;
+  --rule:   #504945;
+  --line:   #2c2a28;
+  --orange: #fe8019;
+  --yellow: #fabd2f;
+  --blue:   #83a598;
+  --green:  #8ec07c;
+  --lime:   #b8bb26;
 }
 
-/* ── Global Reset ── */
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-html, body {
-  height: 100%;
-  overflow: hidden;
+body {
   background: var(--bg);
   color: var(--fg);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: clamp(14px, 1.6vw, 18px);
-  line-height: 1.6;
-  scrollbar-width: none;
+  font: 14px/1.7 'JetBrains Mono', ui-monospace, monospace;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* ── CRT Scanline Overlay ── */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 100;
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0px, transparent 2px,
-    rgba(0,0,0,0.04) 2px, rgba(0,0,0,0.04) 4px
-  );
+a { color: inherit; text-decoration: none; }
+a:focus-visible { outline: 1px solid var(--yellow); outline-offset: 3px; }
+b { color: var(--hi); font-weight: 400; }
+.dim { color: var(--dim); }
+
+main { max-width: 880px; margin: 0 auto; padding: 80px 16px 48px; }
+
+/* ── Hero: bio + photo, photo flush with the right column's edge ── */
+.hero { display: grid; grid-template-columns: 1fr 168px; gap: 40px; align-items: start; }
+h1 { font-size: 22px; line-height: 1.3; color: var(--hi); }
+.cursor {
+  display: inline-block; width: .55em; height: 2px; margin-left: 4px; vertical-align: -1px;
+  background: var(--orange); animation: blink 1.2s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+.role { color: var(--yellow); margin-top: 4px; }
+.hero p { margin-top: 16px; }
+.photo { width: 168px; height: 168px; border-radius: 6px; object-fit: cover; }
+
+.links { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 8px; }
+.links a {
+  color: var(--blue); padding: 10px 0;
+  background: linear-gradient(var(--rule), var(--rule)) 0 calc(100% - 10px) / 100% 1px no-repeat;
+}
+.links a:hover { background-image: linear-gradient(var(--blue), var(--blue)); }
+
+/* ── Two columns: CV left, activity right ── */
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 48px; margin-top: 24px; }
+section { margin-top: 40px; }
+h2 {
+  font-size: 13px; font-weight: 400; color: var(--dim);
+  padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px solid var(--rule);
+}
+h2 b { color: var(--orange); }
+
+.row { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.meta { font-size: 12px; color: var(--dim); }
+.org, .ttl { color: var(--hi); }
+a.row:hover .ttl { color: var(--yellow); }
+.latest {
+  font-size: 12px; color: var(--dim); margin-top: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tag {
+  font-size: 11px; color: var(--lime); border: 1px solid currentColor; border-radius: 3px;
+  padding: 0 5px; margin-left: 8px; vertical-align: 1px; white-space: nowrap;
+}
+.repo { color: var(--green); }
+.medium { color: var(--lime); }
+.linkedin { color: var(--blue); }
+.more { display: inline-block; padding: 12px 0; font-size: 13px; color: var(--dim); }
+.more:hover { color: var(--blue); }
+
+footer {
+  display: flex; justify-content: space-between; margin-top: 64px;
+  font-size: 12px; color: var(--dim);
 }
 
-/* ── Terminal Layout ── */
-#terminal {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  width: 100vw;
-  position: relative;
-}
-
-#editor {
-  flex: 1;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  padding: 2rem 0;
-}
-
-/* ── Gutter ── */
-#gutter {
-  width: 4ch;
-  padding-right: 1ch;
-  text-align: right;
-  color: var(--comment);
-  user-select: none;
-  flex-shrink: 0;
-}
-
-.ln {
-  display: block;
-  line-height: 1.6;
-}
-
-.ln.active {
-  color: var(--fg);
-  font-weight: 700;
-}
-
-/* ── Buffer ── */
-#buffer {
-  flex: 0 0 auto;
-  padding-left: 1ch;
-  min-width: 32ch;
-}
-
-.line {
-  display: block;
-  line-height: 1.6;
-  min-height: 1.6em;
-  padding: 0 0.5ch;
-  position: relative;
-  white-space: nowrap;
-  cursor: default;
-}
-
-.line.active {
-  background: var(--sel-bg);
-}
-
-/* ── Character spans & cursor ── */
-.ch {
-  display: inline;
-  font-variant-ligatures: none;
-}
-
-.ch.cur-char {
-  background: var(--cursor);
-  color: var(--cursor-fg);
-  animation: blink 1.2s step-end infinite;
-}
-
-@keyframes blink {
-  0%, 100% { background: var(--cursor); color: var(--cursor-fg); }
-  50%       { background: transparent;  color: inherit; }
-}
-
-.paused .ch.cur-char {
-  animation-play-state: paused;
-}
-
-/* ── Links ── */
-a {
-  color: var(--blue);
-  text-decoration: none;
-}
-
-a:hover {
-  text-decoration: underline;
+/* ── Phone: one column, activity before CV ── */
+@media (max-width: 720px) {
+  main { padding: 40px 16px; }
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .photo { order: -1; width: 104px; height: 104px; }
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .cols > :last-child { order: -1; }
 }

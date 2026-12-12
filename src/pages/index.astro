@@ -1,8 +1,107 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Terminal   from '../components/Terminal.astro';
+import { getProjects } from '../lib/github';
+import { getPosts } from '../lib/writing';
+import { getExperience, getEducation } from '../lib/cv';
+
+const [projects, posts, experience, education] = await Promise.all([
+  getProjects(), getPosts(), getExperience(), getEducation(),
+]);
+
+// Newest activity date, not build time: an unchanged feed must build a byte-identical page,
+// so the daily CI run can skip pushing a new image.
+const updated = [...posts.map((p) => p.date), ...projects.flatMap((p) => (p.latest ? [p.latest.date] : []))]
+  .sort((a, b) => b.getTime() - a.getTime())[0];
+
+const day = (d: Date) => d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+const span = (e: { start: string; end: string }) => (e.start === e.end ? e.start : `${e.start} — ${e.end}`);
+
+const links = [
+  ['GitHub',   'https://github.com/leehosanganson'],
+  ['LinkedIn', 'https://www.linkedin.com/in/leehosanganson'],
+  ['Medium',   'https://medium.com/@leehosanganson'],
+  ['Email',    'mailto:leehosanganson@gmail.com'],
+  ['CV',       'https://github.com/leehosanganson/cv-latex/blob/main/ansonhosanglee_latest.pdf'],
+];
 ---
 
-<BaseLayout>
-  <Terminal />
+<BaseLayout description="Anson Lee — Lead AI Engineer and Kubestronaut in Reading, UK.">
+  <main>
+    <header class="hero">
+      <div>
+        <h1>Anson Lee<span class="cursor" aria-hidden="true"></span></h1>
+        <div class="role">Lead AI Engineer <span class="dim">· Kubestronaut</span></div>
+        <div class="dim">Reading, UK</div>
+        <p>
+          I build tools and standards that help developers work faster with AI. I have shipped
+          <b>five ML and GenAI features</b> to production, and I designed the Claude Code setup that
+          <b>most of our 60-person engineering team</b> uses every day.
+        </p>
+        <p>Outside work, I run a small Kubernetes homelab and write about what I learn.</p>
+        <nav class="links">
+          {links.map(([label, href]) => <a href={href}>{label}</a>)}
+        </nav>
+      </div>
+      <img class="photo" src="https://github.com/leehosanganson.png?size=336" alt="Anson Lee" width="168" height="168" />
+    </header>
+
+    <div class="cols">
+      <div>
+        <section>
+          <h2>~/<b>experience</b></h2>
+          {experience.map((e) => (
+            <div class="row">
+              <div class="meta">{span(e)}</div>
+              <div class="org">{e.org}</div>
+              <div>{e.title}</div>
+            </div>
+          ))}
+        </section>
+        <section>
+          <h2>~/<b>education</b></h2>
+          {education.map((e) => (
+            <div class="row">
+              <div class="meta">{span(e)}</div>
+              <div class="org">{e.org}</div>
+              <div>{e.title}{e.tag && <span class="tag">{e.tag}</span>}</div>
+            </div>
+          ))}
+        </section>
+      </div>
+
+      <div>
+        {posts.length > 0 && (
+          <section>
+            <h2>~/<b>writing</b> <span class="dim">· Medium &amp; LinkedIn</span></h2>
+            {posts.map((p) => (
+              <a class="row" href={p.url}>
+                <div class="meta">{day(p.date)} <span class={p.source.toLowerCase()}>{p.source}</span></div>
+                <div class="ttl">{p.title}</div>
+              </a>
+            ))}
+          </section>
+        )}
+        {projects.length > 0 && (
+          <section>
+            <h2>~/<b>projects</b> <span class="dim">· last 30 days</span></h2>
+            {projects.map((p) => (
+              <a class="row" href={p.url}>
+                <div class="meta">
+                  <span class="repo">{p.name}</span> · {p.commits}{p.capped && '+'} commit{p.commits === 1 ? '' : 's'}
+                </div>
+                {p.description && <div class="ttl">{p.description}</div>}
+                {p.latest && <div class="latest">latest: {p.latest.message}</div>}
+              </a>
+            ))}
+            <a class="more" href="https://github.com/leehosanganson">more on GitHub →</a>
+          </section>
+        )}
+      </div>
+    </div>
+
+    <footer>
+      <span>leehosanganson.dev</span>
+      {updated && <span>updated {day(updated)}</span>}
+    </footer>
+  </main>
 </BaseLayout>

@@ -1,17 +1,8 @@
-# ── Stage 1: Build ─────────────────────────────────────────────────────────
-FROM node:22-alpine AS builder
-WORKDIR /app
+# Serves the prebuilt static site. Build it first with `npm ci && npm run build`;
+# CI does this so it can skip pushing an image when the page has not changed.
+# alpine-slim is ~5 MB compressed versus ~20 MB for nginx:alpine.
+FROM nginx:alpine-slim
 
-COPY package.json package-lock.json* ./
-RUN npm install
-
-COPY . .
-RUN npm run build
-
-# ── Stage 2: Serve ─────────────────────────────────────────────────────────
-FROM nginx:alpine AS server
-
-COPY --from=builder /app/dist /usr/share/nginx/html
+COPY dist/ /usr/share/nginx/html/
 
 EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
