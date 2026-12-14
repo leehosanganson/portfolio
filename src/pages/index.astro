@@ -21,7 +21,7 @@ const links = [
   ['LinkedIn', 'https://www.linkedin.com/in/leehosanganson'],
   ['Medium',   'https://medium.com/@leehosanganson'],
   ['Email',    'mailto:leehosanganson@gmail.com'],
-  ['CV',       'https://github.com/leehosanganson/cv-latex/blob/main/ansonhosanglee_latest.pdf'],
+  ['CV',       '/anson-lee-cv.pdf'],
 ];
 ---
 
@@ -39,7 +39,9 @@ const links = [
         </p>
         <p>Outside work, I run a small Kubernetes homelab and write about what I learn.</p>
         <nav class="links">
-          {links.map(([label, href]) => <a href={href}>{label}</a>)}
+          {links.map(([label, href]) => href.endsWith('.pdf')
+            ? <a href={href} target="_blank" rel="noopener">{label}</a>
+            : <a href={href}>{label}</a>)}
         </nav>
       </div>
       <img class="photo" src="https://github.com/leehosanganson.png?size=336" alt="Anson Lee" width="168" height="168" />
