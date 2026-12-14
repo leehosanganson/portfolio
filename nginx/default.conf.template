@@ -1,0 +1,34 @@
+server {
+    listen       80;
+    server_name  localhost;
+
+    location / {
+        root   /usr/share/nginx/html;
+        index  index.html index.htm;
+    }
+
+    # The CV PDF is fetched live from cv-latex, so a CV push shows up within
+    # minutes without a site rebuild. GitHub serves it as a sandboxed
+    # octet-stream download; swap those headers so browsers open it inline.
+    location = /anson-lee-cv.pdf {
+        resolver ${NGINX_LOCAL_RESOLVERS} valid=300s ipv6=off;
+        set $cv_pdf https://raw.githubusercontent.com/leehosanganson/cv-latex/main/ansonhosanglee_latest.pdf;
+        proxy_pass $cv_pdf;
+        proxy_ssl_server_name on;
+        proxy_set_header Host raw.githubusercontent.com;
+
+        proxy_hide_header Content-Type;
+        proxy_hide_header Content-Security-Policy;
+        proxy_hide_header X-Frame-Options;
+        proxy_hide_header Cache-Control;
+        proxy_hide_header Set-Cookie;
+        add_header Content-Type application/pdf always;
+        add_header Content-Disposition 'inline; filename="anson-lee-cv.pdf"' always;
+        add_header Cache-Control "public, max-age=300" always;
+    }
+
+    error_page   500 502 503 504  /50x.html;
+    location = /50x.html {
+        root   /usr/share/nginx/html;
+    }
+}
