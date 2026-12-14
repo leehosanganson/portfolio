@@ -90,8 +90,29 @@ const links = [
     </div>
 
     <footer>
-      <span>leehosanganson.dev</span>
+      <button class="copy" type="button" data-copy="https://www.leehosanganson.dev" title="Copy link">
+        <span class="copy-label" aria-live="polite">leehosanganson.dev</span>
+      </button>
       {updated && <span>updated {day(updated)}</span>}
     </footer>
   </main>
 </BaseLayout>
+
+<script>
+  // Copies the site link; the label says "copied ✓" for a moment.
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('button.copy')) {
+    const label = btn.querySelector('.copy-label')!;
+    const text = label.textContent;
+    let timer: number | undefined;
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy!);
+        label.textContent = 'copied ✓';
+      } catch {
+        label.textContent = 'copy failed';
+      }
+      clearTimeout(timer);
+      timer = window.setTimeout(() => (label.textContent = text), 1500);
+    });
+  }
+</script>

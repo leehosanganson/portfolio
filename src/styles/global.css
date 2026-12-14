@@ -91,6 +91,11 @@ footer {
   display: flex; justify-content: space-between; margin-top: 64px;
   font-size: 12px; color: var(--dim);
 }
+.copy {
+  font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
+}
+.copy:hover { color: var(--hi); }
+.copy:focus-visible { outline: 1px solid var(--yellow); outline-offset: 3px; }
 
 /* ── Phone: one column, activity before CV ── */
 @media (max-width: 720px) {
