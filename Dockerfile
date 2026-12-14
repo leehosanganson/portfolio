@@ -4,5 +4,9 @@
 FROM nginx:alpine-slim
 
 COPY dist/ /usr/share/nginx/html/
+# The entrypoint renders the template to conf.d/default.conf, filling in the
+# container's DNS servers for the live CV PDF proxy.
+ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
+COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 
 EXPOSE 80

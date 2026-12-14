@@ -18,15 +18,6 @@ async function raw(path: string): Promise<string> {
   return res.text();
 }
 
-// The compiled CV PDF, copied into the site so the link opens it in the browser.
-export async function getCvPdf(): Promise<ArrayBuffer> {
-  const res = await fetch(`${RAW}/ansonhosanglee_latest.pdf`);
-  if (!res.ok) throw new Error(`cv-latex PDF: ${res.status}`);
-  const pdf = await res.arrayBuffer();
-  if (new TextDecoder().decode(pdf.slice(0, 5)) !== '%PDF-') throw new Error('cv-latex PDF: not a PDF');
-  return pdf;
-}
-
 const clean = (s: string) =>
   s.replace(/\$\\times\$/g, '×').replace(/--/g, '–')
    .replace(/\\textbf\{(.*?)\}/g, '$1').replace(/\\([&%$#_])/g, '$1')
